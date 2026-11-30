@@ -47,6 +47,26 @@
     labels.forEach(l => io.observe(l));
   }
 
+  /* Animações de scroll: marca os blocos; o movimento em si está no CSS (css/fx.css) */
+  if (!calm) {
+    const sdt = CSS.supports("animation-timeline: view()");
+    document.documentElement.classList.add(sdt ? "sdt" : "no-sdt");
+    const groups = [".head", ".project", ".services", ".pillars", ".tech__col", ".marquee", ".about__visual", ".about__copy", ".cta", ".diff__copy"];
+    const items = [];
+    groups.forEach(sel => document.querySelectorAll(sel).forEach((el, k) => {
+      if (el.closest(".hero")) return;
+      const step = k % 4;
+      el.classList.add("sr"); if (step) el.classList.add("sr--" + (step + 1));
+      el.style.setProperty("--d", step * 90 + "ms"); items.push(el);
+    }));
+    const consoleEl = document.getElementById("console");
+    if (consoleEl) { const t = document.createElement("div"); t.className = "tilt"; consoleEl.replaceWith(t); t.append(consoleEl); }
+    if (!sdt) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+      items.forEach(el => io.observe(el));
+    }
+  }
+
   /* Grid Beam: feixes verdes correndo pelas linhas da grade do hero (canvas, pausa fora da tela) */
   const host = document.querySelector(".hero__bg");
   if (!host || calm) return;
