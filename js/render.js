@@ -42,6 +42,7 @@
         </div>
         <a class="project__link" href="projeto.html?p=${esc(p.slug)}" aria-label="Ver o case ${esc(p.name)}">Ver case ${NE}</a>
       </div>
+      <span class="beam" aria-hidden="true"></span>
     </article>`).join("");
 
   /* Filtros (gerados a partir do campo `filter` de cada projeto) */
@@ -80,8 +81,13 @@
     <div class="tech__col">
       <h3>${esc(c.category)}</h3>
       <p>${esc(c.text)}</p>
-      ${c.items.length ? `<div class="tech__items">${c.items.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
     </div>`).join("");
+
+  /* Marquee de tecnologias: duas faixas em sentidos opostos (a segunda cópia de cada faixa é só visual) */
+  const all = TECH.flatMap(c => c.items), half = Math.ceil(all.length / 2);
+  const set = (items, hidden) => `<div class="marquee__set"${hidden ? ' aria-hidden="true"' : ' role="list"'}>${items.map(t => `<span class="chip"${hidden ? "" : ' role="listitem"'}><i></i>${esc(t)}</span>`).join("")}</div>`;
+  $("tech-marquee").innerHTML = [all.slice(0, half), all.slice(half)].map((items, k) =>
+    `<div class="marquee__row${k ? " marquee__row--rev" : ""}" style="--dur:${34 + k * 8}s">${set(items)}${set(items, true)}</div>`).join("");
 
   /* Sobre */
   const tileIcons = ["layers", "puzzle", "flow", "globe"];
