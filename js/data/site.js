@@ -23,7 +23,7 @@ window.SITE = {
   },
 
   // Foto na seção Sobre (opcional). Ex.: "assets/lucas.jpg"
-  photo: "assets/lucas.jpg",
+  photo: "assets/lucas-sobre.jpg",
 
   // Analytics: cole o ID quando existir (ex.: "G-XXXXXXXXXX"). Carregado em js/main.js.
   analyticsId: ""
