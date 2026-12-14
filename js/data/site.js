@@ -6,7 +6,7 @@ window.SITE = {
   tagline: "Desenvolvimento de soluções digitais sob medida.",
 
   // Contato — somente dígitos com DDI. Ex.: "5541999999999"
-  whatsapp: "5554999258389",
+  whatsapp: "5554999444593",
   email: "contato@laitarttech.com.br",
 
   // Formulário: serviço FormSubmit (formsubmit.co). Na primeira mensagem enviada, ele manda um e-mail
