@@ -63,22 +63,25 @@
 
     if (d._honey) return say("Mensagem enviada. Respondo em breve.", "ok"); /* campo escondido: só robôs preenchem */
 
-    if (SITE.formEndpoint) {
+    if (SITE.formEndpoint && SITE.formAccessKey) {
       const payload = {
-        nome: d.nome, contato: d.contato, "tipo de projeto": d.tipo, mensagem: d.mensagem,
-        _subject: `Novo contato pelo portfólio: ${d.tipo}`, _template: "table", _captcha: "false"
+        access_key: SITE.formAccessKey, subject: `Novo contato pelo site: ${d.tipo}`, from_name: "Site Laitart Tech",
+        nome: d.nome, contato: d.contato, "tipo de projeto": d.tipo, mensagem: d.mensagem
       };
-      if (String(d.contato).includes("@")) payload._replyto = d.contato;
-      const btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+      if (String(d.contato).includes("@")) payload.replyto = d.contato;
+      const btn = form.querySelector('button[type="submit"]'), label = btn.textContent;
+      btn.disabled = true; btn.textContent = "Enviando…"; say("");
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000); /* não deixa o cliente esperando */
       try {
-        const r = await fetch(SITE.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
+        const body = new FormData(); Object.entries(payload).forEach(([k, v]) => body.append(k, v));
+        const r = await fetch(SITE.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body, signal: ctrl.signal });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || j.success === "false" || j.success === false) throw 0;
+        if (!r.ok || !j.success) throw 0;
         form.reset(); return say("Mensagem enviada. Respondo em breve.", "ok");
       } catch {
         if (wa) { window.open(waLink(text), "_blank", "noopener"); return say("Não foi possível enviar agora. Abri o WhatsApp com a sua mensagem.", "err"); }
         return say("Não foi possível enviar agora. Tente novamente em instantes.", "err");
-      } finally { btn.disabled = false; }
+      } finally { clearTimeout(timer); btn.disabled = false; btn.textContent = label; }
     }
     if (wa) { window.open(waLink(text), "_blank", "noopener"); return say("Abrindo o WhatsApp com a sua mensagem.", "ok"); }
     if (SITE.email) { location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Projeto: " + d.tipo)}&body=${encodeURIComponent(text)}`; return say("Abrindo o seu e-mail com a mensagem pronta.", "ok"); }
